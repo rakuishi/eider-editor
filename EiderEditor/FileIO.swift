@@ -15,15 +15,15 @@ enum FileIOError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notUTF8(let url): return "「\(url.lastPathComponent)」は UTF-8 として読み込めません。"
-        case .binary(let url): return "「\(url.lastPathComponent)」はテキストファイルではないようです。"
+        case .notUTF8(let url): return String(localized: "“\(url.lastPathComponent)” can’t be read as UTF-8.")
+        case .binary(let url): return String(localized: "“\(url.lastPathComponent)” doesn’t appear to be a text file.")
         }
     }
 
     var recoverySuggestion: String? {
         switch self {
-        case .notUTF8: return "EiderEditor は UTF-8 のファイルのみを扱います。"
-        case .binary: return "バイナリファイルは開けません。"
+        case .notUTF8: return String(localized: "EiderEditor works only with UTF-8 files.")
+        case .binary: return String(localized: "Binary files can’t be opened.")
         }
     }
 }

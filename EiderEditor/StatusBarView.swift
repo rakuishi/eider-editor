@@ -87,7 +87,7 @@ final class StatusBarView: NSView {
 
     func setLineEnding(_ text: String, tooltip: String?) {
         lineEndingField.stringValue = text
-        lineEndingField.toolTip = [tooltip, "クリックすると、保存するときの改行コードを変えられます。"]
+        lineEndingField.toolTip = [tooltip, String(localized: "Click to change the line ending used when saving.")]
             .compactMap { $0 }.joined(separator: "\n")
     }
 }

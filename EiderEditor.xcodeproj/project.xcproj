@@ -5,9 +5,10 @@
     "Release",
   ],
   "localizations": {
-    "development": "ja",
+    "development": "en",
     "supported": [
       "Base",
+      "ja",
     ],
   },
   "packages": [
@@ -69,7 +70,7 @@
         "INFOPLIST_FILE": "EiderEditor/Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "EiderEditor",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.developer-tools",
-        "INFOPLIST_KEY_NSHumanReadableCopyright": "EiderEditor — 軽く、シンプルに。",
+        "INFOPLIST_KEY_NSHumanReadableCopyright": "EiderEditor — Light and simple.",
         "INFOPLIST_KEY_NSPrincipalClass": "NSApplication",
         "LD_RUNPATH_SEARCH_PATHS": [
           "$(inherited)",
@@ -121,11 +122,13 @@
       "DEBUG=1",
       "$(inherited)",
     ],
+    "LOCALIZATION_PREFERS_STRING_CATALOGS": "YES",
     "MACOSX_DEPLOYMENT_TARGET": "26.0",
     "ONLY_ACTIVE_ARCH[config=Debug]": "YES",
     "SDKROOT": "macosx",
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG $(inherited)",
     "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
+    "SWIFT_EMIT_LOC_STRINGS": "YES",
     "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
     "SWIFT_VERSION": "6.0",
   },

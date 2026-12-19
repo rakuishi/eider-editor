@@ -51,11 +51,11 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         guard editor.isDirty else { return true }
         let alert = NSAlert()
-        alert.messageText = "「\(editor.displayName)」への変更を保存しますか？"
-        alert.informativeText = "保存しない場合、変更内容は失われます。"
-        alert.addButton(withTitle: "保存")
-        alert.addButton(withTitle: "キャンセル")
-        alert.addButton(withTitle: "保存しない")
+        alert.messageText = String(localized: "Do you want to save the changes made to “\(editor.displayName)”?")
+        alert.informativeText = String(localized: "Your changes will be lost if you don’t save them.")
+        alert.addButton(withTitle: String(localized: "Save"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        alert.addButton(withTitle: String(localized: "Don’t Save"))
         alert.beginSheetModal(for: sender) { [weak self] response in
             guard let self else { return }
             switch response {

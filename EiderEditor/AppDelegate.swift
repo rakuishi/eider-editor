@@ -198,13 +198,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             keepOrphanCaches = true
             let alert = NSAlert()
             alert.alertStyle = .warning
-            alert.messageText = "前回開いていたタブを復元できませんでした。"
-            alert.informativeText = """
-                未保存だった内容は消さずに残しています。
-                \(SessionStore.shared.cacheURL.path)
-                """ + (movedTo.map { "\n読めなかったファイル: \($0.lastPathComponent)" } ?? "")
-            alert.addButton(withTitle: "OK")
-            alert.addButton(withTitle: "Finder で表示")
+            alert.messageText = String(localized: "Couldn’t restore the tabs from last time.")
+            alert.informativeText = String(localized: "Unsaved changes have been kept here:\n\(SessionStore.shared.cacheURL.path)")
+                + (movedTo.map { "\n" + String(localized: "Unreadable file: \($0.lastPathComponent)") } ?? "")
+            alert.addButton(withTitle: String(localized: "OK"))
+            alert.addButton(withTitle: String(localized: "Show in Finder"))
             if alert.runModal() == .alertSecondButtonReturn {
                 NSWorkspace.shared.activateFileViewerSelecting([SessionStore.shared.cacheURL])
             }
@@ -228,7 +226,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         if !lost.isEmpty {
             let alert = NSAlert()
             alert.alertStyle = .warning
-            alert.messageText = "未保存だった内容を復元できなかったタブがあります。"
+            alert.messageText = String(localized: "Unsaved changes in some tabs couldn’t be restored.")
             alert.informativeText = lost.joined(separator: "\n")
             alert.runModal()
         }
@@ -243,7 +241,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                                           knownModificationDate: tab.modificationDate)
         } else {
             if tab.dirty {
-                lost.append(url.map { "\($0.lastPathComponent)（保存済みの内容で開きました）" } ?? "名称未設定のタブ")
+                lost.append(url.map { String(localized: "\($0.lastPathComponent) (opened with the saved contents)") }
+                            ?? String(localized: "Untitled tab"))
             }
             guard let url, let loaded = try? FileIO.load(url) else { return nil }
             editor = EditorViewController(id: tab.id, fileURL: url, text: loaded.text, lineEnding: loaded.lineEnding,

@@ -27,6 +27,7 @@
 ## 動作環境
 
 - macOS 26 以降
+- 表示言語：日本語・英語（Mac の言語設定に合わせます）
 - ビルドには Xcode が必要です
 
 ## ビルド
@@ -88,6 +89,8 @@ EiderEditor/                    アプリ本体（AppKit）
   DebugSnapshot.swift           開発用（デバッグビルドのみ）
   AppIcon.icon/                 アプリのアイコン（Icon Composer）。ビルド時に Xcode が変換して入れます
   Info.plist                    ビルド設定に書けない項目（開けるファイルの種類など）だけ
+  Localizable.xcstrings         画面に出る文字列の翻訳（英語が基準、日本語訳）
+  InfoPlist.xcstrings           Info.plist の文字列の翻訳
 design/                         アイコンの元の図形（shapes.txt）と SVG の書き出し（export.py）
 Tests/EiderCoreTests/           EiderCore のユニットテスト
 ```

@@ -56,7 +56,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
 
     required init?(coder: NSCoder) { fatalError() }
 
-    var displayName: String { fileURL?.lastPathComponent ?? "名称未設定" }
+    var displayName: String { fileURL?.lastPathComponent ?? String(localized: "Untitled") }
     var isEmptyUntitled: Bool { fileURL == nil && !isDirty && (textView?.textStorage?.length ?? 0) == 0 }
     var text: String { textView.textStorage?.string ?? "" }
     var windowSubtitle: String {
@@ -319,8 +319,8 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
 
     private func updateLineEndingLabel() {
         if hasMixedLineEndings {
-            statusBar.setLineEnding("\(lineEnding.label)（混在）",
-                                    tooltip: "改行コードが混ざっています。保存すると \(lineEnding.label) にそろえます。")
+            statusBar.setLineEnding(String(localized: "\(lineEnding.label) (Mixed)"),
+                                    tooltip: String(localized: "Line endings are mixed. Saving converts them all to \(lineEnding.label)."))
         } else {
             statusBar.setLineEnding(lineEnding.label, tooltip: nil)
         }
@@ -331,11 +331,11 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
         let caret = tv.primaryCaret
         let line = tv.lineIndex.line(containing: caret.head)
         let column = caret.head - tv.lineIndex.start(ofLine: line) + 1
-        var text = "行 \(line + 1), 列 \(column)"
+        var text = String(localized: "Line \(line + 1), Column \(column)")
         if tv.isMultiCursor {
-            text += "  ·  \(tv.carets.count) カーソル"
+            text += "  ·  " + String(localized: "\(tv.carets.count) cursors")
         } else if caret.range.length > 0 {
-            text += "  ·  \(caret.range.length) 文字選択"
+            text += "  ·  " + String(localized: "\(caret.range.length) characters selected")
         }
         statusBar.setPosition(text)
     }
@@ -362,8 +362,8 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
         textView.needsDisplay = true
         if let status {
             var tip = [status.headDescription]
-            if let up = status.upstream { tip.append("追跡ブランチ: \(up)") }
-            tip.append("リポジトリ: \(status.repoRoot)")
+            if let up = status.upstream { tip.append(String(localized: "Upstream: \(up)")) }
+            tip.append(String(localized: "Repository: \(status.repoRoot)"))
             statusBar.setBranch("⎇ \(status.branchDisplay)", tooltip: tip.joined(separator: "\n"))
         } else {
             statusBar.setBranch(nil, tooltip: nil)
@@ -377,23 +377,23 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
         guard let git else { return nil }
         switch kind {
         case .base:
-            return "共通の祖先"
+            return String(localized: "Common ancestor")
         case .ours:
             guard label.hasPrefix("HEAD") else { return nil }
             if case .rebase(let onto, _) = git.operation {
-                return "HEAD = ⎇ \(onto)（rebase 先）"
+                return String(localized: "HEAD = ⎇ \(onto) (rebasing onto)")
             }
-            return "HEAD = ⎇ \(git.branchDisplay)（現在のブランチ）"
+            return String(localized: "HEAD = ⎇ \(git.branchDisplay) (current branch)")
         case .theirs:
             switch git.operation {
             case .merge:
-                return "⎇ \(label)（取り込む側）"
+                return String(localized: "⎇ \(label) (incoming)")
             case .rebase(_, let branch):
-                return "⎇ \(branch ?? "?") のコミット（あなたの変更）"
+                return String(localized: "Commit on ⎇ \(branch ?? "?") (your change)")
             case .cherryPick:
-                return "cherry-pick するコミット"
+                return String(localized: "Commit being cherry-picked")
             case .revert:
-                return "revert で打ち消すコミット"
+                return String(localized: "Commit being reverted")
             case nil:
                 return label.isEmpty ? nil : "⎇ \(label)"
             }
@@ -407,13 +407,13 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
         if let git {
             lines.append(git.headDescription)
             switch git.operation {
-            case .merge: lines.append("マージ中")
-            case .rebase(let onto, let branch): lines.append("rebase 中: \(branch ?? "?") を \(onto) の上に付け替えています")
-            case .cherryPick: lines.append("cherry-pick 中")
-            case .revert: lines.append("revert 中")
+            case .merge: lines.append(String(localized: "Merging"))
+            case .rebase(let onto, let branch): lines.append(String(localized: "Rebasing \(branch ?? "?") onto \(onto)"))
+            case .cherryPick: lines.append(String(localized: "Cherry-picking"))
+            case .revert: lines.append(String(localized: "Reverting"))
             case nil: break
             }
-            if let up = git.upstream { lines.append("追跡ブランチ: \(up)") }
+            if let up = git.upstream { lines.append(String(localized: "Upstream: \(up)")) }
         }
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
@@ -486,7 +486,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
         // 同じものを選んでも、混ざっているなら「そろえる」変更として扱う
         guard ending != lineEnding || hasMixedLineEndings else { return }
         setLineEnding(ending, mixed: false)
-        textView.undoManager?.setActionName("改行コードの変更")
+        textView.undoManager?.setActionName(String(localized: "Change Line Ending"))
     }
 
     private func setLineEnding(_ ending: LineEnding, mixed: Bool) {
@@ -513,7 +513,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
     /// 本文の右クリックメニューの先頭に「Finder で表示」を足す
     func textView(_ view: NSTextView, menu: NSMenu, for event: NSEvent, at charIndex: Int) -> NSMenu? {
         guard fileURL != nil else { return menu }
-        let item = NSMenuItem(title: "Finder で表示", action: #selector(revealInFinder(_:)), keyEquivalent: "")
+        let item = NSMenuItem(title: String(localized: "Show in Finder"), action: #selector(revealInFinder(_:)), keyEquivalent: "")
         item.target = self
         menu.insertItem(.separator(), at: 0)
         menu.insertItem(item, at: 0)
@@ -529,7 +529,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
     @discardableResult
     func saveAs() -> Bool {
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = fileURL?.lastPathComponent ?? "名称未設定.txt"
+        panel.nameFieldStringValue = fileURL?.lastPathComponent ?? String(localized: "Untitled.txt")
         panel.canCreateDirectories = true
         if let dir = fileURL?.deletingLastPathComponent() { panel.directoryURL = dir }
         guard panel.runModal() == .OK, let url = panel.url else { return false }
@@ -586,16 +586,16 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
     private func askAboutExternalChange(saving: Bool) -> NSApplication.ModalResponse {
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = "「\(displayName)」は、ほかのアプリで変更されています。"
+        alert.messageText = String(localized: "“\(displayName)” was changed by another app.")
         if saving {
-            alert.informativeText = "上書き保存すると、ほかのアプリでの変更は失われます。"
-            alert.addButton(withTitle: "上書き保存")
-            alert.addButton(withTitle: "キャンセル")
-            alert.addButton(withTitle: "ファイルを読み直す")
+            alert.informativeText = String(localized: "If you overwrite it, the changes made in the other app will be lost.")
+            alert.addButton(withTitle: String(localized: "Overwrite"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
+            alert.addButton(withTitle: String(localized: "Reload File"))
         } else {
-            alert.informativeText = "読み直すと、このタブの未保存の変更は失われます。"
-            alert.addButton(withTitle: "読み直す")
-            alert.addButton(withTitle: "編集中の内容を残す")
+            alert.informativeText = String(localized: "If you reload it, the unsaved changes in this tab will be lost.")
+            alert.addButton(withTitle: String(localized: "Reload"))
+            alert.addButton(withTitle: String(localized: "Keep My Changes"))
         }
         return alert.runModal()
     }

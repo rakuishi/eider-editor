@@ -13,7 +13,7 @@ final class FindBarView: NSView, NSSearchFieldDelegate {
 
     override init(frame: NSRect) {
         super.init(frame: frame)
-        field.placeholderString = "検索"
+        field.placeholderString = String(localized: "Find")
         field.font = NSFont.systemFont(ofSize: 15)
         field.controlSize = .large
         field.sendsSearchStringImmediately = true

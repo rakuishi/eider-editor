@@ -24,17 +24,18 @@ nonisolated struct GitStatus: Equatable, Sendable {
     var branchDisplay: String {
         if let branch { return branch }
         if let headShort { return "detached@\(headShort)" }
-        return "(コミットなし)"
+        return String(localized: "(no commits)")
     }
 
     var headDescription: String {
         if let branch {
-            return "HEAD → \(branch)" + (headShort.map { "（\($0)）" } ?? "")
+            guard let headShort else { return "HEAD → \(branch)" }
+            return String(localized: "HEAD → \(branch) (\(headShort))")
         }
         if let headShort {
-            return "HEAD はブランチを指していません（detached: \(headShort)）"
+            return String(localized: "HEAD isn’t on a branch (detached: \(headShort))")
         }
-        return "まだコミットがありません"
+        return String(localized: "No commits yet")
     }
 }
 
