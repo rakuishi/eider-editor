@@ -67,7 +67,7 @@
           "@executable_path/../Frameworks",
         ],
         "MARKETING_VERSION": "0.1.0",
-        "PRODUCT_BUNDLE_IDENTIFIER": "app.eidereditor.EiderEditor",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.rakuishi.EiderEditor",
         "PRODUCT_NAME": "$(TARGET_NAME)",
       },
     }, {
@@ -89,7 +89,7 @@
         "CODE_SIGN_IDENTITY": "-",
         "CODE_SIGN_STYLE": "Manual",
         "GENERATE_INFOPLIST_FILE": "YES",
-        "PRODUCT_BUNDLE_IDENTIFIER": "app.eidereditor.EiderCoreTests",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.rakuishi.EiderCoreTests",
         "PRODUCT_NAME": "$(TARGET_NAME)",
       },
     },
