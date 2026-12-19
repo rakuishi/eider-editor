@@ -304,9 +304,10 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
         markdown.visibleAreaDidChange()
     }
 
-    /// 拡張子が .md などなら Markdown の色分けをする
+    /// 拡張子が .md などなら Markdown の色分けをする。
+    /// まだ保存していない新規タブも、メモとして書くことが多いので色分けする（保存した拡張子で決め直す）
     private func updateMarkdownMode() {
-        markdown.isEnabled = fileURL.map { Markdown.isMarkdownFile(extension: $0.pathExtension) } ?? false
+        markdown.isEnabled = fileURL.map { Markdown.isMarkdownFile(extension: $0.pathExtension) } ?? true
     }
 
     private func updateLineEndingLabel() {
