@@ -204,3 +204,34 @@ final class MarkdownTests: XCTestCase {
         XCTAssertEqual(Markdown.block(containing: 7, in: blocks)?.open, 6)
     }
 }
+
+final class ControlCharactersTests: XCTestCase {
+    func testNames() {
+        XCTAssertEqual(ControlCharacters.name(for: 0x00), "NUL")
+        XCTAssertEqual(ControlCharacters.name(for: 0x1B), "ESC")
+        XCTAssertEqual(ControlCharacters.name(for: 0x0D), "CR")
+        XCTAssertEqual(ControlCharacters.name(for: 0x1F), "US")
+        XCTAssertEqual(ControlCharacters.name(for: 0x7F), "DEL")
+        XCTAssertEqual(ControlCharacters.name(for: 0x85), "NEL")
+        XCTAssertEqual(ControlCharacters.name(for: 0x9B), "9B")
+        XCTAssertEqual(ControlCharacters.name(for: 0x2028), "LS")
+        XCTAssertEqual(ControlCharacters.name(for: 0x202E), "RLO")
+        XCTAssertEqual(ControlCharacters.name(for: 0xFEFF), "BOM")
+    }
+
+    /// タブ・改行・普通の文字・絵文字の結合に使う文字は対象外
+    func testNotTargets() {
+        for c: unichar in [0x09, 0x0A, 0x20, 0x41, 0x7E, 0xA0, 0x3042, 0x200C, 0x200D, 0xFE0F, 0xD83D] {
+            XCTAssertFalse(ControlCharacters.isTarget(c), String(format: "U+%04X", c))
+            XCTAssertNil(ControlCharacters.name(for: c))
+        }
+    }
+
+    /// isTarget と name(for:) の判定がそろっていること
+    func testTargetMatchesName() {
+        for c in 0...0xFFFF {
+            let u = unichar(c)
+            XCTAssertEqual(ControlCharacters.isTarget(u), ControlCharacters.name(for: u) != nil, String(format: "U+%04X", c))
+        }
+    }
+}

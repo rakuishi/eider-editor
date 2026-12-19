@@ -1,13 +1,15 @@
 import AppKit
 import EiderCore
 
-/// テキストビュー本体。複数カーソル（⌘D / ⇧⌘D）、コンフリクトマーカーのチップの描画を担当する。
+/// テキストビュー本体。複数カーソル（⌘D / ⇧⌘D）、コンフリクトマーカーのチップ、制御コードの略称の描画を担当する。
 final class EditorTextView: NSTextView {
     // MARK: - 行インデックス・行の高さ
 
     private(set) var lineIndex = LineIndex()
     var lineHeight: CGFloat = 17
     var baselineOffset: CGFloat = 13
+    /// 1 文字分の幅（等幅フォント）。制御コードの略称の幅に使う
+    var columnWidth: CGFloat = 8
     var baseAttributes: [NSAttributedString.Key: Any] = [:]
 
     // MARK: - 複数カーソル
@@ -531,6 +533,7 @@ final class EditorTextView: NSTextView {
         super.draw(dirtyRect)
         drawExtraCarets(in: dirtyRect)
         drawConflictChips(in: dirtyRect)
+        drawControlSymbols(in: dirtyRect)
     }
 
     private func drawExtraSelections(in dirty: NSRect) {

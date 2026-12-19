@@ -8,6 +8,7 @@
 - Liquid Glass に対応：タブはシステム標準のウインドウタブを使い、ライト・ダークの切り替えにも対応しています
 - 複数カーソル：⌘D で同じ文字列の次の一致を選択に加え、まとめて編集できます。⇧⌘D ですべての一致を一度に選択できます
 - コンフリクトを読みやすく表示：コンフリクトマーカーの行に、実際のブランチ名と役割（現在のブランチ・取り込む側など）をチップで表示します
+- 見えない制御コードを表示：ESC や NUL、ゼロ幅スペース、文字の向きを変える制御文字など、そのままでは見えない文字を、赤い枠の略称（ESC・NUL・ZW・RLO など）で表示します
 - 未保存の内容を自動で保持：開いていたタブと未保存の内容を自動で保存し、次に起動したときに元どおり復元します。保存し忘れたまま終了しても、内容は失われません
 
 ## ショートカット
@@ -64,6 +65,7 @@ Sources/
     TextMotion.swift            カーソルの移動先と削除範囲の計算、コンフリクトマーカーの判定
     Newlines.swift              改行コードの判定と統一
     Markdown.swift              Markdown の行ごとの解析（色分け用）
+    ControlCharacters.swift     略称で表示する制御コードの判定
 EiderEditor/                    アプリ本体（AppKit）
   AppDelegate.swift             起動と終了、セッションの復元、キー操作の監視
   MainMenu.swift                メニュー
@@ -73,6 +75,7 @@ EiderEditor/                    アプリ本体（AppKit）
   FindBarView.swift             検索バーの見た目
   FindController.swift          検索の処理とハイライト
   MarkdownHighlighter.swift     見えている範囲に Markdown の色を付けます
+  ControlCharacterDisplay.swift 制御コードを略称で表示します
   GutterView.swift              行番号
   StatusBarView.swift           フッター
   FileIO.swift                  UTF-8 の読み書きと改行コード

@@ -64,6 +64,10 @@ enum Palette {
     /// 本文の文字色。真っ黒・真っ白は背景とのコントラストが強すぎて目が疲れるので、少しやわらげる
     static let text = dynamic(light: rgb(0.17, 0.18, 0.20), dark: rgb(0.85, 0.86, 0.88))
 
+    /// 制御コードの略称（赤）と、その下に敷く薄い枠。見えない文字があることに気づけるよう目立たせる
+    static let controlSymbol = dynamic(light: rgb(0.78, 0.18, 0.30), dark: rgb(0.98, 0.52, 0.58))
+    static let controlSymbolBackground = dynamic(light: rgb(0.78, 0.18, 0.30, 0.12), dark: rgb(0.98, 0.52, 0.58, 0.18))
+
     static let findMatch = dynamic(light: rgb(1.0, 0.85, 0.0, 0.40), dark: rgb(1.0, 0.80, 0.0, 0.30))
     static let currentLine = dynamic(light: rgb(0, 0, 0, 0.035), dark: rgb(1, 1, 1, 0.045))
 

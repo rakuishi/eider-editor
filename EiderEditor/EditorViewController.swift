@@ -228,6 +228,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
         ]
         textView.lineHeight = lineHeight
         textView.baselineOffset = baseline
+        textView.columnWidth = spaceWidth
         textView.baseAttributes = attrs
         textView.font = font
         textView.defaultParagraphStyle = paragraph
