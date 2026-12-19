@@ -1,0 +1,87 @@
+# <img src="design/eider-icon.svg" width="48" height="48" alt="" align="top"> EiderEditor
+
+日常の開発業務で使う機能だけに絞った、軽くてシンプルな macOS 用テキストエディタです。名前の由来は、軽い羽毛で知られるケワタガモ（Eider）です。
+
+## 特徴
+
+- 軽さを優先した作り：数十万行のファイルでも、スクロールや入力が重くなりません
+- Liquid Glass に対応：タブはシステム標準のウインドウタブを使い、ライト・ダークの切り替えにも対応しています
+- 複数カーソル：⌘D で同じ文字列の次の一致を選択に加え、まとめて編集できます。⇧⌘D ですべての一致を一度に選択できます
+- コンフリクトを読みやすく表示：コンフリクトマーカーの行に、実際のブランチ名と役割（現在のブランチ・取り込む側など）をチップで表示します
+- 未保存の内容を自動で保持：開いていたタブと未保存の内容を自動で保存し、次に起動したときに元どおり復元します。保存し忘れたまま終了しても、内容は失われません
+
+## ショートカット
+
+| 機能 | 操作 |
+|---|---|
+| 次の一致を選択に追加（複数カーソル） | ⌘D |
+| すべての一致を選択 | ⇧⌘D |
+| 複数カーソルの解除 | Esc |
+| 検索（Enter で次、Shift+Enter で前、Esc で閉じる） | ⌘F |
+| 文字の拡大・縮小・標準サイズ（16pt）に戻す | ⌘+ / ⌘- / ⌘0 |
+| タブの切り替え | ⇧⌘[ / ⇧⌘] / ⌘1〜⌘9 |
+
+## 動作環境
+
+- macOS 26 以降
+- ビルドには Xcode が必要です
+
+## ビルド
+
+`EiderEditor.xcodeproj` を Xcode で開き、スキーム `EiderEditor` でビルド・実行・テスト（⌘B / ⌘R / ⌘U）できます。ターミナルからは次のコマンドを使います。
+
+```bash
+make build  # リリースビルドして build/EiderEditor.app を作成します
+make debug  # デバッグビルドします
+make run    # 作成して起動します
+make test   # ユニットテスト（EiderCore）を実行します
+make clean  # ビルド結果を削除します
+```
+
+アプリ本体は Xcode プロジェクト、UI に依存しない中核ロジック（EiderCore）とそのテストは Swift Package（`Package.swift`）で管理しています。Xcode のアプリは EiderCore を部品として使います。`EiderEditor/` のファイルはフォルダごと Xcode に同期されるので、ファイルを足してもプロジェクトの設定を直す必要はありません。
+
+## デバッグ用スナップショット
+
+デバッグビルド（Xcode の Debug、または `make debug`）では、環境変数を指定するとウインドウの中身を PNG に書き出せます。画面収録の権限がなくても使えます。
+
+| 環境変数 | 内容 |
+|---|---|
+| `EIDER_SNAPSHOT=<ディレクトリ>` | 起動後にウインドウを撮影して終了します |
+| `EIDER_DEMO=1` | ⌘D・日本語入力・検索バーを自動で実演して撮影します |
+| `EIDER_SCROLL_END=1` | 末尾までスクロールし、かかった時間を測ります |
+
+デバッグビルドも本番と同じ `session.json` を使います。実行する前に `session.json` をバックアップしておいてください。
+
+## 構成
+
+```
+EiderEditor.xcodeproj           アプリの Xcode プロジェクト
+Package.swift                   EiderCore とそのテストの Swift Package
+Sources/
+  EiderCore/                    UI に依存しないロジック（ユニットテストの対象）
+    LineIndex.swift             行の先頭位置の索引。編集した箇所だけを差分で更新します
+    Caret.swift                 複数カーソルの操作、一致の検索、単語の判定
+    TextMotion.swift            カーソルの移動先と削除範囲の計算、コンフリクトマーカーの判定
+    Newlines.swift              改行コードの判定と統一
+    Markdown.swift              Markdown の行ごとの解析（色分け用）
+EiderEditor/                    アプリ本体（AppKit）
+  AppDelegate.swift             起動と終了、セッションの復元、キー操作の監視
+  MainMenu.swift                メニュー
+  EditorWindowController.swift  ウインドウ（= タブ）、タイトル、閉じるときの確認
+  EditorViewController.swift    1 タブ分の画面。保存、検索、Git の表示、キャッシュ
+  EditorTextView.swift          NSTextView の拡張。複数カーソル、日本語入力、チップの描画
+  FindBarView.swift             検索バーの見た目
+  FindController.swift          検索の処理とハイライト
+  MarkdownHighlighter.swift     見えている範囲に Markdown の色を付けます
+  GutterView.swift              行番号
+  StatusBarView.swift           フッター
+  FileIO.swift                  UTF-8 の読み書きと改行コード
+  GitService.swift              ブランチ名と、merge / rebase 中かどうかの判定
+  SessionStore.swift            session.json とキャッシュの読み書き
+  Settings.swift                設定と色
+  DebugSnapshot.swift           開発用（デバッグビルドのみ）
+  AppIcon.icon/                 アプリのアイコン（Icon Composer）。ビルド時に Xcode が変換して入れます
+  Info.plist                    ビルド設定に書けない項目（開けるファイルの種類など）だけ
+design/                         アイコンの元の図形（shapes.txt）と SVG の書き出し（export.py）
+Tests/EiderCoreTests/           EiderCore のユニットテスト
+```
