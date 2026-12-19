@@ -18,6 +18,7 @@
 | 次の一致を選択に追加（複数カーソル） | ⌘D |
 | すべての一致を選択 | ⇧⌘D |
 | 複数カーソルの解除 | Esc |
+| 字下げを 1 段下げる・上げる（選択した行をまとめて。幅はファイルの字下げに合わせます） | Tab / ⇧Tab |
 | 検索（Enter で次、Shift+Enter で前、Esc で閉じる） | ⌘F |
 | 文字の拡大・縮小・標準サイズ（16pt）に戻す | ⌘+ / ⌘- / ⌘0 |
 | タブの切り替え | ⇧⌘[ / ⇧⌘] / ⌘1〜⌘9 |
@@ -66,6 +67,7 @@ Sources/
     Newlines.swift              改行コードの判定と統一
     Markdown.swift              Markdown の行ごとの解析（色分け用）
     ControlCharacters.swift     略称で表示する制御コードの判定
+    Indentation.swift           字下げの幅の判定と、Tab / ⇧Tab の編集
 EiderEditor/                    アプリ本体（AppKit）
   AppDelegate.swift             起動と終了、セッションの復元、キー操作の監視
   MainMenu.swift                メニュー

@@ -177,7 +177,14 @@ final class EditorTextView: NSTextView {
 
     /// 昇順で重ならない範囲をまとめて置換する（1 回の取り消し操作になる）
     private func replaceAll(ranges: [NSRange], with strings: [String]) {
-        guard let ts = textStorage, !ranges.isEmpty else { return }
+        guard performEdits(ranges: ranges, strings: strings) else { return }
+        let newCarets = CaretOps.caretsAfterReplacing(Array(zip(ranges, strings)))
+        setCarets(newCarets, primary: min(primaryIndex, newCarets.count - 1))
+    }
+
+    /// 昇順で重ならない範囲をまとめて置換する。カーソルは呼び出し側で設定する
+    private func performEdits(ranges: [NSRange], strings: [String]) -> Bool {
+        guard let ts = textStorage, !ranges.isEmpty else { return false }
         var changed = false
         withInternalSelection {
             guard shouldChangeText(inRanges: ranges.map { NSValue(range: $0) }, replacementStrings: strings) else { return }
@@ -191,9 +198,7 @@ final class EditorTextView: NSTextView {
             didChangeText()
             changed = true
         }
-        guard changed else { return }
-        let newCarets = CaretOps.caretsAfterReplacing(Array(zip(ranges, strings)))
-        setCarets(newCarets, primary: min(primaryIndex, newCarets.count - 1))
+        return changed
     }
 
     private func insertAtCarets(_ text: String) {
@@ -318,7 +323,9 @@ final class EditorTextView: NSTextView {
             let strings = carets.map { "\n" + m.indentation(atLineOf: $0.range.location) }
             replaceAll(ranges: carets.map(\.range), with: strings)
         case "insertTab:", "insertTabIgnoringFieldEditor:":
-            insertAtCarets("\t")
+            indent(outdent: false)
+        case "insertBacktab:":
+            indent(outdent: true)
         case "deleteBackward:", "deleteBackwardByDecomposingPreviousCharacter:":
             deleteAtCarets(.backward)
         case "deleteForward:":
@@ -361,6 +368,57 @@ final class EditorTextView: NSTextView {
             return
         }
         super.keyDown(with: event)
+    }
+
+    // MARK: - 字下げ（Tab / Shift+Tab）
+
+    override func insertTab(_ sender: Any?) {
+        guard !hasMarkedText() else { super.insertTab(sender); return }
+        indent(outdent: false)
+    }
+
+    override func insertBacktab(_ sender: Any?) {
+        guard !hasMarkedText() else { super.insertBacktab(sender); return }
+        indent(outdent: true)
+    }
+
+    /// 1 段の幅はファイルの中の字下げから判断する。
+    /// Tab: 選択範囲があれば、かかっている行をまとめて 1 段下げる。選択がなければカーソル位置に字下げを入れる
+    ///      （リストの行では、カーソルの位置によらず行ごと下げる）
+    /// Shift+Tab: カーソルや選択範囲のある行を 1 段上げる
+    private func indent(outdent: Bool) {
+        let text = storageString
+        let lines = lineIndex
+        let current = carets.isEmpty ? [primaryCaret] : carets
+        let unit = Indentation.detect(in: text, lines: lines)
+
+        var edits: [(NSRange, String)]
+        if outdent || current.contains(where: { !$0.isEmpty }) {
+            let targets = Indentation.targetLines(for: current.map(\.range), lines: lines)
+            edits = outdent
+                ? Indentation.outdentEdits(lines: targets, unit: unit, text: text, lines: lines)
+                : Indentation.indentEdits(lines: targets, unit: unit, text: text, lines: lines)
+        } else {
+            var seen = Set<Int>()
+            edits = []
+            for caret in current.sorted(by: { $0.head < $1.head }) {
+                let line = lines.line(containing: caret.head)
+                let edit: (NSRange, String)
+                if Indentation.isListItem(line: line, text: text, lines: lines) {
+                    edit = (NSRange(location: lines.start(ofLine: line), length: 0), unit.string)
+                } else {
+                    edit = (NSRange(location: caret.head, length: 0),
+                            Indentation.insertion(at: caret.head, unit: unit, text: text, lines: lines))
+                }
+                if seen.insert(edit.0.location).inserted { edits.append(edit) }
+            }
+            edits.sort { $0.0.location < $1.0.location }
+        }
+        guard !edits.isEmpty else { return }
+        let primary = carets.isEmpty ? 0 : primaryIndex
+        let moved = current.map { Indentation.map($0, through: edits) }
+        guard performEdits(ranges: edits.map(\.0), strings: edits.map(\.1)) else { return }
+        setCarets(moved, primary: primary)
     }
 
     // MARK: - 自動インデント

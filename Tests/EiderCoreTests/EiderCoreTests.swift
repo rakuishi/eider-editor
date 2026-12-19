@@ -235,3 +235,70 @@ final class ControlCharactersTests: XCTestCase {
         }
     }
 }
+
+final class IndentationTests: XCTestCase {
+    private func detect(_ s: String) -> IndentUnit {
+        let text = s as NSString
+        return Indentation.detect(in: text, lines: LineIndex(string: text))
+    }
+
+    func testDetect() {
+        XCTAssertEqual(detect("function a() {\n  if (x) {\n    y()\n  }\n}\n"), .spaces(2))
+        XCTAssertEqual(detect("func a() {\n    if x {\n        y()\n    }\n}\n"), .spaces(4))
+        XCTAssertEqual(detect("func a() {\n\tif x {\n\t\ty()\n\t}\n}\n"), .tab)
+        XCTAssertEqual(detect("- a\n  - b\n    - c\n"), .spaces(2))
+        // 字下げがなければ 2 スペース。ブロックコメントの 1 スペースは単位にしない
+        XCTAssertEqual(detect("aaa\nbbb\n"), .spaces(2))
+        XCTAssertEqual(detect("/**\n * doc\n */\nfoo\n"), .spaces(2))
+    }
+
+    /// 例: "- aaa" と "function aaa() {" を Tab で 1 段下げる（2 スペースのファイル）
+    func testIndentAndOutdentLines() {
+        let text = "- aaa\nfunction aaa() {\n\n  x\n" as NSString
+        let lines = LineIndex(string: text)
+        let targets = Indentation.targetLines(for: [NSRange(location: 0, length: text.length)], lines: lines)
+        XCTAssertEqual(targets, [0, 1, 2, 3])   // 最後の改行のあとの空の行は含めない
+        let edits = Indentation.indentEdits(lines: targets, unit: .spaces(2), text: text, lines: lines)
+        XCTAssertEqual(apply(edits, to: text), "  - aaa\n  function aaa() {\n\n    x\n")
+
+        let back = Indentation.outdentEdits(lines: targets, unit: .spaces(2), text: text, lines: lines)
+        XCTAssertEqual(apply(back, to: text), "- aaa\nfunction aaa() {\n\nx\n")
+    }
+
+    func testOutdentPartialAndTab() {
+        let text = " a\n\tb\n      c\n" as NSString
+        let lines = LineIndex(string: text)
+        let edits = Indentation.outdentEdits(lines: [0, 1, 2], unit: .spaces(4), text: text, lines: lines)
+        XCTAssertEqual(apply(edits, to: text), "a\nb\n  c\n")
+    }
+
+    func testListItem() {
+        let text = "- a\n  * b\n1. c\n10) d\n---\nplain\n-\n" as NSString
+        let lines = LineIndex(string: text)
+        XCTAssertEqual((0..<7).map { Indentation.isListItem(line: $0, text: text, lines: lines) },
+                       [true, true, true, true, false, false, true])
+    }
+
+    func testInsertionAlignsToStop() {
+        let text = "abc" as NSString
+        let lines = LineIndex(string: text)
+        XCTAssertEqual(Indentation.insertion(at: 3, unit: .spaces(4), text: text, lines: lines), " ")
+        XCTAssertEqual(Indentation.insertion(at: 0, unit: .spaces(2), text: text, lines: lines), "  ")
+        XCTAssertEqual(Indentation.insertion(at: 1, unit: .tab, text: text, lines: lines), "\t")
+    }
+
+    func testCaretMapping() {
+        let edits: [(NSRange, String)] = [(NSRange(location: 0, length: 0), "  "), (NSRange(location: 6, length: 2), "")]
+        // 空のカーソルは行頭でも挿入の後ろへ、選択の始まりは行頭にとどまる
+        XCTAssertEqual(Indentation.map(Caret(location: 0), through: edits), Caret(location: 2))
+        XCTAssertEqual(Indentation.map(Caret(anchor: 0, head: 5), through: edits), Caret(anchor: 0, head: 7))
+        XCTAssertEqual(Indentation.map(Caret(location: 7), through: edits), Caret(location: 8))   // 消した範囲の中
+        XCTAssertEqual(Indentation.map(Caret(location: 10), through: edits), Caret(location: 10))
+    }
+
+    private func apply(_ edits: [(NSRange, String)], to text: NSString) -> String {
+        let s = NSMutableString(string: text)
+        for (range, string) in edits.reversed() { s.replaceCharacters(in: range, with: string) }
+        return s as String
+    }
+}
