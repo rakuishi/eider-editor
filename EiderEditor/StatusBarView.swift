@@ -32,6 +32,8 @@ final class StatusBarView: NSView {
     private let branchChip = ChipView()
     private let encodingField = StatusBarView.makeLabel("UTF-8")
     private let lineEndingField = StatusBarView.makeLabel("LF")
+    /// 改行コードの表示をクリックしたとき（引数はメニューを出す位置の基準になるビュー）
+    var onLineEndingClick: ((NSView) -> Void)?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -52,7 +54,10 @@ final class StatusBarView: NSView {
             right.leadingAnchor.constraint(greaterThanOrEqualTo: left.trailingAnchor, constant: 12),
         ])
         branchChip.isHidden = true
+        lineEndingField.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(lineEndingClicked)))
     }
+
+    @objc private func lineEndingClicked() { onLineEndingClick?(lineEndingField) }
 
     required init?(coder: NSCoder) { fatalError() }
 
@@ -82,6 +87,7 @@ final class StatusBarView: NSView {
 
     func setLineEnding(_ text: String, tooltip: String?) {
         lineEndingField.stringValue = text
-        lineEndingField.toolTip = tooltip
+        lineEndingField.toolTip = [tooltip, "クリックすると、保存するときの改行コードを変えられます。"]
+            .compactMap { $0 }.joined(separator: "\n")
     }
 }

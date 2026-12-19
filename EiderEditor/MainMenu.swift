@@ -1,4 +1,5 @@
 import AppKit
+import EiderCore
 
 enum MainMenu {
     static func build() -> NSMenu {
@@ -51,8 +52,23 @@ enum MainMenu {
         add(m, "保存", #selector(EditorViewController.saveDocument(_:)), "s")
         add(m, "別名で保存…", #selector(EditorViewController.saveDocumentAs(_:)), "s", [.command, .shift])
         m.addItem(.separator())
+        let lineEnding = NSMenu(title: "改行コード")
+        lineEndingItems().forEach(lineEnding.addItem)
+        m.addItem(submenu(lineEnding))
+        m.addItem(.separator())
         add(m, "Finder で表示", #selector(EditorViewController.revealInFinder(_:)), "r", [.command, .option])
         return m
+    }
+
+    /// 改行コードを選ぶ項目（メニューバーとステータスバーで共通）。今の改行コードには、選ぶ側でチェックを付ける
+    static func lineEndingItems(target: AnyObject? = nil) -> [NSMenuItem] {
+        LineEnding.choices.map { ending in
+            let item = NSMenuItem(title: ending.menuTitle,
+                                  action: #selector(EditorViewController.changeLineEnding(_:)), keyEquivalent: "")
+            item.representedObject = ending.rawValue
+            item.target = target
+            return item
+        }
     }
 
     private static func editMenu() -> NSMenu {

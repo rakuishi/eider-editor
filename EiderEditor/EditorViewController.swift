@@ -137,6 +137,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
         findBar.onClose = { [weak self] in self?.closeFindBar() }
 
         let status = StatusBarView()
+        status.onLineEndingClick = { [weak self] view in self?.showLineEndingMenu(from: view) }
 
         for v in [findBar, gutter, sv, status] as [NSView] {
             v.translatesAutoresizingMaskIntoConstraints = false
@@ -281,17 +282,22 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
     // MARK: - 編集・選択の通知
 
     func textDidChange(_ notification: Notification) {
-        editGeneration += 1
-        if !isDirty {
-            isDirty = true
-            onStateChanged?()
-        }
+        markEdited()
         updateGutterWidth()
         gutter.needsDisplay = true
         updateStatus()
         finder.textDidChange()
         markdown.invalidate()
         onEdited?()
+    }
+
+    /// 未保存の変更があることにする（編集番号を進めて、未保存の内容の書き出しの対象にする）
+    private func markEdited() {
+        editGeneration += 1
+        if !isDirty {
+            isDirty = true
+            onStateChanged?()
+        }
     }
 
     func textViewDidChangeSelection(_ notification: Notification) {
@@ -463,7 +469,45 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
 
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
         if item.action == #selector(revealInFinder(_:)) { return fileURL != nil }
+        if item.action == #selector(changeLineEnding(_:)) {
+            // 混ざっているときは、保存したときにそろう先に「-」を付ける
+            let current = (item.representedObject as? String) == lineEnding.rawValue
+            item.state = current ? (hasMixedLineEndings ? .mixed : .on) : .off
+        }
         return true
+    }
+
+    // MARK: - 改行コード
+
+    /// 保存するときの改行コードを変える。本文は内部で LF のままなので、画面は変わらない。
+    /// 未保存の状態になり、保存したときに新しい改行コードで書き出す。⌘Z で元に戻せる
+    @IBAction func changeLineEnding(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let ending = LineEnding(rawValue: raw) else { return }
+        // 同じものを選んでも、混ざっているなら「そろえる」変更として扱う
+        guard ending != lineEnding || hasMixedLineEndings else { return }
+        setLineEnding(ending, mixed: false)
+        textView.undoManager?.setActionName("改行コードの変更")
+    }
+
+    private func setLineEnding(_ ending: LineEnding, mixed: Bool) {
+        let previous = (lineEnding, hasMixedLineEndings)
+        textView.undoManager?.registerUndo(withTarget: self) { target in
+            target.setLineEnding(previous.0, mixed: previous.1)
+        }
+        lineEnding = ending
+        hasMixedLineEndings = mixed
+        updateLineEndingLabel()
+        markEdited()
+        onEdited?()
+    }
+
+    /// ステータスバーの改行コードをクリックしたとき
+    private func showLineEndingMenu(from view: NSView) {
+        let menu = NSMenu()
+        MainMenu.lineEndingItems(target: self).forEach(menu.addItem)
+        for item in menu.items { _ = validateMenuItem(item) }
+        let current = menu.items.first { $0.state != .off }
+        menu.popUp(positioning: current, at: NSPoint(x: 0, y: view.bounds.height), in: view)
     }
 
     /// 本文の右クリックメニューの先頭に「Finder で表示」を足す

@@ -12,6 +12,19 @@ public enum LineEnding: String, Codable, Sendable {
         }
     }
 
+    /// メニューで選べる改行コード。CR（Mac OS 9 以前）は今ではまず使われないので選べなくする。
+    /// CR のファイルを開いたときは、読み込みと CR のままの保存はできる
+    public static let choices: [LineEnding] = [.lf, .crlf]
+
+    /// メニューに出す説明（どこで使われる改行コードか）
+    public var menuTitle: String {
+        switch self {
+        case .lf: return "LF（macOS / Linux）"
+        case .crlf: return "CRLF（Windows）"
+        case .cr: return "CR（古い Mac）"
+        }
+    }
+
     public var string: String {
         switch self {
         case .lf: return "\n"
