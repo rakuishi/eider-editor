@@ -20,8 +20,17 @@
     {
       "kind": "folder",
       "path": "EiderEditor",
-      "target-membership": [ "EiderEditor" ],
-      "membership-exceptions": [ { "target": "EiderEditor", "exclusions": [ "Info.plist" ] } ],
+      "target-membership": [
+        "EiderEditor",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "EiderEditor",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
     },
     { "kind": "folder", "path": "Tests/EiderCoreTests", "target-membership": [ "EiderCoreTests" ] },
     {
@@ -69,6 +78,8 @@
         "MARKETING_VERSION": "0.1.0",
         "PRODUCT_BUNDLE_IDENTIFIER": "com.rakuishi.EiderEditor",
         "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
       },
     }, {
       "name": "EiderCoreTests",
@@ -116,7 +127,7 @@
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG $(inherited)",
     "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
     "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
-    "SWIFT_VERSION": "5.0",
+    "SWIFT_VERSION": "6.0",
   },
   "last-upgrade": "27.3",
   "last-swift-update": "27.3",

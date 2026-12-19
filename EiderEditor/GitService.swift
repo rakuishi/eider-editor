@@ -1,7 +1,7 @@
 import Foundation
 
 /// 進行中の Git の操作。コンフリクトマーカーの HEAD が何を指すかは操作によって変わる。
-enum GitOperation: Equatable {
+nonisolated enum GitOperation: Equatable, Sendable {
     case merge
     /// onto: 付け替え先（HEAD が指すもの）、branch: rebase しているブランチ（あなたの変更）
     case rebase(onto: String, branch: String?)
@@ -10,7 +10,7 @@ enum GitOperation: Equatable {
 }
 
 /// 開いているファイルの Git 上の状態
-struct GitStatus: Equatable {
+nonisolated struct GitStatus: Equatable, Sendable {
     var repoRoot: String
     /// 現在のブランチ名。HEAD がブランチを指していない（detached）ときは nil
     var branch: String?
@@ -38,12 +38,14 @@ struct GitStatus: Equatable {
     }
 }
 
-enum GitService {
+/// 裏のスレッド（queue）で使うので、メインスレッド専用にはしない
+nonisolated enum GitService {
     /// git は 1 本のスレッドで順番に実行する（タブが多くても同時に大量のプロセスを起動しない）
     static let queue = DispatchQueue(label: "eider.git", qos: .utility)
 
-    /// フォルダごとの直近の結果。同じフォルダのタブが続けて問い合わせても git を何度も起動しない
-    private static var cache: [String: (date: Date, status: GitStatus?)] = [:]
+    /// フォルダごとの直近の結果。同じフォルダのタブが続けて問い合わせても git を何度も起動しない。
+    /// queue の上でだけ読み書きする（status(for:) の dispatchPrecondition で確かめている）
+    nonisolated(unsafe) private static var cache: [String: (date: Date, status: GitStatus?)] = [:]
     private static let cacheLifetime: TimeInterval = 2
 
     /// ファイルの Git 上の状態。queue の上で呼ぶこと
@@ -119,7 +121,7 @@ enum GitService {
     }
 }
 
-extension String {
+nonisolated extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
     var nilIfEmpty: String? { isEmpty ? nil : self }
 }

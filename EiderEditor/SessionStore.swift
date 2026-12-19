@@ -3,7 +3,7 @@ import EiderCore
 
 /// 1 タブ分の状態。
 /// 新しい項目を足すときは必ずオプショナルにする（古い session.json も読めるように）。
-struct TabState: Codable {
+nonisolated struct TabState: Codable {
     var id: UUID
     var path: String?
     var dirty: Bool
@@ -15,18 +15,18 @@ struct TabState: Codable {
     var modificationDate: Date?
 }
 
-struct WindowState: Codable {
+nonisolated struct WindowState: Codable {
     var tabs: [TabState]
     var selectedIndex: Int
     var frame: String?
 }
 
-struct SessionState: Codable {
+nonisolated struct SessionState: Codable {
     var version = 1
     var windows: [WindowState]
 }
 
-enum SessionLoadResult {
+nonisolated enum SessionLoadResult {
     /// session.json がない（初回起動など）
     case none
     case loaded(SessionState)
@@ -36,17 +36,18 @@ enum SessionLoadResult {
 
 /// 開いているタブと未保存の内容を ~/Library/Application Support/EiderEditor に保存する。
 /// 書き込みはすべて 1 本の裏スレッドで順番に行う（書き込みと削除の順序が入れ替わらないように）。
-final class SessionStore {
+/// 中身は変更しない値だけなので、どのスレッドから使っても安全（Sendable）
+nonisolated final class SessionStore: Sendable {
     static let shared = SessionStore()
 
     let baseURL: URL
     let cacheURL: URL
     let sessionURL: URL
-    private let fm = FileManager.default
+    private var fm: FileManager { .default }
     private let io = DispatchQueue(label: "eider.session-io", qos: .utility)
 
     init() {
-        let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         baseURL = support.appendingPathComponent("EiderEditor", isDirectory: true)
         cacheURL = baseURL.appendingPathComponent("Cache", isDirectory: true)
         sessionURL = baseURL.appendingPathComponent("session.json")
@@ -81,12 +82,13 @@ final class SessionStore {
     }
 
     /// 裏で書き込み、結果（成功したか）をメインスレッドで返す
-    func writeCache(id: UUID, text: NSString, completion: @escaping (Bool) -> Void) {
+    func writeCache(id: UUID, text: String, completion: @escaping @MainActor (Bool) -> Void) {
         let url = cacheFile(id)
-        io.async { [fm] in
+        io.async {
+            let fm = FileManager.default
             var ok = true
             do {
-                try Data((text as String).utf8).write(to: url, options: .atomic)
+                try Data(text.utf8).write(to: url, options: .atomic)
                 try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
             } catch {
                 ok = false
@@ -101,13 +103,14 @@ final class SessionStore {
 
     func removeCache(id: UUID) {
         let url = cacheFile(id)
-        io.async { [fm] in try? fm.removeItem(at: url) }
+        io.async { try? FileManager.default.removeItem(at: url) }
     }
 
     /// 開いているタブのもの以外のキャッシュを消す
     func pruneCaches(keeping ids: Set<UUID>) {
         let dir = cacheURL
-        io.async { [fm] in
+        io.async {
+            let fm = FileManager.default
             guard let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return }
             for file in files where file.pathExtension == "txt" {
                 let name = file.deletingPathExtension().lastPathComponent

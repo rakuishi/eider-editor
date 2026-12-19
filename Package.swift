@@ -13,6 +13,5 @@ let package = Package(
         .target(name: "EiderCore"),
         .testTarget(name: "EiderCoreTests", dependencies: ["EiderCore"]),
     ],
-    // 言語モードは Swift 5 のまま（Swift 6 の厳密な並行性チェックにはまだ対応していない）
-    swiftLanguageModes: [.v5]
+    swiftLanguageModes: [.v6]
 )

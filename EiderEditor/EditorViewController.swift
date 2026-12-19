@@ -601,8 +601,9 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
         let generation = editGeneration
         guard cachedGeneration != generation, pendingCacheGeneration != generation else { return }
         pendingCacheGeneration = generation
-        // 本文の複製（メモリのコピーだけなので大きなファイルでも速い）を裏で UTF-8 にして書く
-        let snapshot = NSString(string: storage.mutableString)
+        // 本文の複製（メモリのコピーだけなので大きなファイルでも速い）を裏で UTF-8 にして書く。
+        // 変更されない NSString を String として渡す（中身はコピーせず包むだけ）
+        let snapshot = NSString(string: storage.mutableString) as String
         SessionStore.shared.writeCache(id: id, text: snapshot) { [weak self] ok in
             guard let self else { return }
             if self.pendingCacheGeneration == generation { self.pendingCacheGeneration = nil }
