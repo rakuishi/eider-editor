@@ -35,11 +35,12 @@
 `EiderEditor.xcodeproj` を Xcode で開き、スキーム `EiderEditor` でビルド・実行・テスト（⌘B / ⌘R / ⌘U）できます。ターミナルからは次のコマンドを使います。
 
 ```bash
-make build  # リリースビルドして build/EiderEditor.app を作成します
-make debug  # デバッグビルドします
-make run    # 作成して起動します
-make test   # ユニットテスト（EiderCore）を実行します
-make clean  # ビルド結果を削除します
+make build    # リリースビルドして build/EiderEditor.app を作成します
+make debug    # デバッグビルドします
+make run      # 作成して起動します
+make install  # 作成して /Applications に入れて起動します（起動中なら先に終了します）
+make test     # ユニットテスト（EiderCore）を実行します
+make clean    # ビルド結果を削除します
 ```
 
 アプリ本体は Xcode プロジェクト、UI に依存しない中核ロジック（EiderCore）とそのテストは Swift Package（`Package.swift`）で管理しています。Xcode のアプリは EiderCore を部品として使います。`EiderEditor/` のファイルはフォルダごと Xcode に同期されるので、ファイルを足してもプロジェクトの設定を直す必要はありません。
