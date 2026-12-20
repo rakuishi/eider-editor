@@ -1,4 +1,4 @@
-# <img src="design/eider-icon.svg" width="48" height="48" alt="" align="top"> EiderEditor
+# <img src="design/eider-icon.svg" width="40" height="40" alt="" align="top"> EiderEditor
 
 日常の開発業務で使う機能だけに絞った、軽くてシンプルな macOS 用テキストエディタです。名前の由来は、軽い羽毛で知られるケワタガモ（Eider）です。
 
