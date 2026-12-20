@@ -1,10 +1,20 @@
 {
   "fill" : {
-    "automatic-gradient" : "display-p3:0.93974,0.95080,0.95087,1.00000"
+    "automatic-gradient" : "display-p3:0.86066,0.86198,0.90767,1.00000",
+    "orientation" : {
+      "start" : {
+        "x" : 0.5,
+        "y" : 1
+      },
+      "stop" : {
+        "x" : 0.5,
+        "y" : 0
+      }
+    }
   },
   "groups" : [
     {
-      "blur-material" : 0.5,
+      "blur-material" : null,
       "hidden" : false,
       "layers" : [
         {
@@ -21,12 +31,12 @@
       },
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0.25
+        "opacity" : 0.1
       },
       "specular" : false,
       "translucency" : {
         "enabled" : true,
-        "value" : 0.1
+        "value" : 0
       }
     }
   ],
