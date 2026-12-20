@@ -37,11 +37,35 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
-			<string>None</string>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>public.data</string>
 			</array>
+		</dict>
+	</array>
+	<key>UTImportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.rakuishi.EiderEditor.plain-text-variant</string>
+			<key>UTTypeDescription</key>
+			<string>Plain Text</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>example</string>
+					<string>sample</string>
+					<string>dist</string>
+					<string>conf</string>
+					<string>properties</string>
+				</array>
+			</dict>
 		</dict>
 	</array>
 </dict>
