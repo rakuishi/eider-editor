@@ -104,7 +104,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     func open(_ urls: [URL]) {
-        for url in urls {
+        // ファイルだけを開く（http などの URL を渡されても、ネットワークから読み込まない）
+        for url in urls where url.isFileURL {
             // シンボリックリンク経由でも同じファイルなら、既存のタブを前に出す
             let path = FileIO.identityPath(url)
             if let existing = controllers.first(where: { $0.editor.fileURL.map(FileIO.identityPath) == path }) {

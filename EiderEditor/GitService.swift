@@ -86,7 +86,8 @@ nonisolated enum GitService {
                 $0.hasPrefix("refs/heads/") ? String($0.dropFirst("refs/heads/".count)) : $0
             }
             var onto = "?"
-            if let sha = read("\(rebaseDir)/onto") {
+            // .git の中身は信用しない。コミットの番号（16 進数）のときだけ git に渡す（"-" で始まる値をオプションとして読ませない）
+            if let sha = read("\(rebaseDir)/onto"), isCommitID(sha) {
                 // 付け替え先のコミットをブランチ名で表す（見つからなければ短いハッシュ）
                 onto = run(["name-rev", "--name-only", "--no-undefined", "--refs=refs/heads/*", sha], in: dir)?
                     .trimmed.nilIfEmpty ?? String(sha.prefix(7))
@@ -99,16 +100,32 @@ nonisolated enum GitService {
         return nil
     }
 
+    static func isCommitID(_ s: String) -> Bool {
+        (4...64).contains(s.utf8.count) && s.utf8.allSatisfy { (0x30...0x39).contains($0) || (0x61...0x66).contains($0) || (0x41...0x46).contains($0) }
+    }
+
+    /// リポジトリの設定（.git/config）で任意のコマンドを動かせる項目を、実行のたびに無効にする。
+    /// ダウンロードしたフォルダの .git に仕込まれていても、ファイルを開いただけでコマンドが動かないように。
+    /// 今使っているコマンドはどれも読み取りだけで、これらの設定を使わないが、将来 status や diff を使うときの備え
+    static let safetyOptions = [
+        "-c", "core.fsmonitor=false",       // ファイル監視のコマンド（status などで動く）
+        "-c", "core.hooksPath=/dev/null",   // フック
+        "-c", "core.pager=cat",             // ページャ
+        "-c", "diff.external=",             // 外部の差分ツール
+    ]
+
     /// git を実行して標準出力を返す。失敗時は nil。
     static func run(_ args: [String], in dir: URL) -> String? {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-        process.arguments = args
+        process.arguments = safetyOptions + args
         process.currentDirectoryURL = dir
         var env = ProcessInfo.processInfo.environment
         env["GIT_OPTIONAL_LOCKS"] = "0"   // 読み取り時にロックを取らない
         env["GIT_TERMINAL_PROMPT"] = "0"
         env["LC_ALL"] = "C"
+        // 起動元のシェルから引き継いだ git の環境変数で、別のリポジトリや外部ツールを使わないようにする
+        for key in ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_EXTERNAL_DIFF", "GIT_PAGER"] { env[key] = nil }
         process.environment = env
         let out = Pipe()
         process.standardOutput = out
