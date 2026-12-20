@@ -59,38 +59,44 @@ make clean  # ビルド結果を削除します
 ## 構成
 
 ```
-EiderEditor.xcodeproj           アプリの Xcode プロジェクト
-Package.swift                   EiderCore とそのテストの Swift Package
+EiderEditor.xcodeproj              アプリの Xcode プロジェクト
+Package.swift                      EiderCore とそのテストの Swift Package
 Sources/
-  EiderCore/                    UI に依存しないロジック（ユニットテストの対象）
-    LineIndex.swift             行の先頭位置の索引。編集した箇所だけを差分で更新します
-    Caret.swift                 複数カーソルの操作、一致の検索、単語の判定
-    TextMotion.swift            カーソルの移動先と削除範囲の計算、コンフリクトマーカーの判定
-    Newlines.swift              改行コードの判定と統一
-    Markdown.swift              Markdown の行ごとの解析（色分け用）
-    ControlCharacters.swift     略称で表示する制御コードの判定
-    Indentation.swift           字下げの幅の判定と、Tab / ⇧Tab の編集
-EiderEditor/                    アプリ本体（AppKit）
-  AppDelegate.swift             起動と終了、セッションの復元、キー操作の監視
-  MainMenu.swift                メニュー
-  EditorWindowController.swift  ウインドウ（= タブ）、タイトル、閉じるときの確認
-  EditorViewController.swift    1 タブ分の画面。保存、検索、Git の表示、キャッシュ
-  EditorTextView.swift          NSTextView の拡張。複数カーソル、日本語入力、チップの描画
-  FindBarView.swift             検索バーの見た目
-  FindController.swift          検索の処理とハイライト
-  MarkdownHighlighter.swift     見えている範囲に Markdown の色を付けます
-  ControlCharacterDisplay.swift 制御コードを略称で表示します
-  GutterView.swift              行番号
-  StatusBarView.swift           フッター
-  FileIO.swift                  UTF-8 の読み書きと改行コード
-  GitService.swift              ブランチ名と、merge / rebase 中かどうかの判定
-  SessionStore.swift            session.json とキャッシュの読み書き
-  Settings.swift                設定と色
-  DebugSnapshot.swift           開発用（デバッグビルドのみ）
-  AppIcon.icon/                 アプリのアイコン（Icon Composer）。ビルド時に Xcode が変換して入れます
-  Info.plist                    ビルド設定に書けない項目（開けるファイルの種類など）だけ
-  Localizable.xcstrings         画面に出る文字列の翻訳（英語が基準、日本語訳）
-  InfoPlist.xcstrings           Info.plist の文字列の翻訳
-design/                         アイコンの元の図形（shapes.txt）と SVG の書き出し（export.py）
-Tests/EiderCoreTests/           EiderCore のユニットテスト
+  EiderCore/                       UI に依存しないロジック（ユニットテストの対象）
+    LineIndex.swift                行の先頭位置の索引。編集した箇所だけを差分で更新します
+    Caret.swift                    複数カーソルの操作、一致の検索、単語の判定
+    TextMotion.swift               カーソルの移動先と削除範囲の計算、コンフリクトマーカーの判定
+    Newlines.swift                 改行コードの判定と統一
+    Markdown.swift                 Markdown の行ごとの解析（色分け用）
+    ControlCharacters.swift        略称で表示する制御コードの判定
+    Indentation.swift              字下げの幅の判定と、Tab / ⇧Tab の編集
+EiderEditor/                       アプリ本体（AppKit）
+  App/                             アプリ全体
+    main.swift                     起動の入口
+    AppDelegate.swift              起動と終了、セッションの復元、キー操作の監視
+    MainMenu.swift                 メニュー
+    Settings.swift                 設定と色
+  Window/                          ウインドウとその上の部品
+    EditorWindowController.swift   ウインドウ（= タブ）、タイトル、閉じるときの確認
+    EditorViewController.swift     1 タブ分の画面。保存、検索、Git の表示、キャッシュ
+    FindBarView.swift              検索バーの見た目
+    StatusBarView.swift            フッター
+  Editor/                          文字の表示と編集
+    EditorTextView.swift           NSTextView の拡張。複数カーソル、日本語入力、チップの描画
+    GutterView.swift               行番号
+    FindController.swift           検索の処理とハイライト
+    MarkdownHighlighter.swift      見えている範囲に Markdown の色を付けます
+    ControlCharacterDisplay.swift  制御コードを略称で表示します
+  Services/                        画面の外の処理
+    FileIO.swift                   UTF-8 の読み書きと改行コード
+    GitService.swift               ブランチ名と、merge / rebase 中かどうかの判定
+    SessionStore.swift             session.json とキャッシュの読み書き
+    DebugSnapshot.swift            開発用（デバッグビルドのみ）
+  Resources/                       コード以外のファイル
+    AppIcon.icon/                  アプリのアイコン（Icon Composer）。ビルド時に Xcode が変換して入れます
+    Info.plist                     ビルド設定に書けない項目（開けるファイルの種類など）だけ
+    Localizable.xcstrings          画面に出る文字列の翻訳（英語が基準、日本語訳）
+    InfoPlist.xcstrings            Info.plist の文字列の翻訳
+design/                            アイコンの元の図形（shapes.txt）と SVG の書き出し（export.py）
+Tests/EiderCoreTests/              EiderCore のユニットテスト
 ```

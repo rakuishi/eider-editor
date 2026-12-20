@@ -28,7 +28,7 @@
         {
           "target": "EiderEditor",
           "exclusions": [
-            "Info.plist",
+            "Resources/Info.plist",
           ],
         },
       ],
@@ -69,7 +69,7 @@
         "ENABLE_HARDENED_RUNTIME": "YES",
         "CURRENT_PROJECT_VERSION": "1",
         "GENERATE_INFOPLIST_FILE": "YES",
-        "INFOPLIST_FILE": "EiderEditor/Info.plist",
+        "INFOPLIST_FILE": "EiderEditor/Resources/Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "EiderEditor",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.developer-tools",
         "INFOPLIST_KEY_NSHumanReadableCopyright": "EiderEditor — Light and simple.",
