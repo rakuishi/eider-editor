@@ -1,4 +1,4 @@
-# <img src="design/eider-icon.svg" width="40" height="40" alt="" align="top"> EiderEditor
+# <img src=".github/icon.png" width="40" height="40" alt="" align="top"> EiderEditor
 
 日常の開発業務で使う機能だけに絞った、軽くてシンプルな macOS 用テキストエディタです。名前の由来は、軽い羽毛で知られるケワタガモ（Eider）です。
 
@@ -98,6 +98,6 @@ EiderEditor/                       アプリ本体（AppKit）
     Info.plist                     ビルド設定に書けない項目（開けるファイルの種類など）だけ
     Localizable.xcstrings          画面に出る文字列の翻訳（英語が基準、日本語訳）
     InfoPlist.xcstrings            Info.plist の文字列の翻訳
-design/                            アイコンの元の図形（shapes.txt）と SVG の書き出し（export.py）
+.github/icon.png                   README に載せるアイコンの画像（AppIcon.icon から書き出したもの）
 Tests/EiderCoreTests/              EiderCore のユニットテスト
 ```
