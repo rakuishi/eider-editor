@@ -627,7 +627,7 @@ final class EditorTextView: NSTextView {
                              lineEnd: lineIndex.contentEnd(ofLine: line, totalLength: text.length))
     }
 
-    /// コンフリクトマーカー行の末尾に「HEAD = ⎇ main（現在のブランチ）」などのチップを描く
+    /// コンフリクトマーカー行の末尾に「現在の内容（⎇ main）」などのチップを描く
     private func drawConflictChips(in dirty: NSRect) {
         guard let provider = conflictChipText, let lm = layoutManager, let ts = textStorage else { return }
         let text = ts.mutableString as NSString

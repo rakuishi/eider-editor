@@ -371,31 +371,37 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
         onStateChanged?()
     }
 
-    /// コンフリクトマーカーの HEAD などを、実際のブランチ名に言い換える。
-    /// rebase 中は HEAD が「付け替え先」、下側が「あなたの変更」になり merge と逆なので、役割も添える。
+    /// ブランチ名なら前に ⎇ をつける。コミットの番号や「Stashed changes」のような説明文（空白を含む）にはつけない
+    private static func refLabel(_ name: String) -> String {
+        GitService.isCommitID(name) || name.contains(" ") ? name : "⎇ \(name)"
+    }
+
+    /// コンフリクトマーカーの行に、どちら側の内容かとブランチ名を表示する。
+    /// rebase 中は HEAD が自分のブランチではなく「取り込み先」になるので、「現在の内容」とは書かない。
     private func conflictChipText(_ kind: ConflictMarker, _ label: String) -> String? {
         guard let git else { return nil }
         switch kind {
         case .base:
-            return String(localized: "Common ancestor")
+            return String(localized: "Before changes")
         case .ours:
             guard label.hasPrefix("HEAD") else { return nil }
             if case .rebase(let onto, _) = git.operation {
-                return String(localized: "HEAD = ⎇ \(onto) (rebasing onto)")
+                return onto == "?" ? String(localized: "Destination") : String(localized: "Destination (\(Self.refLabel(onto)))")
             }
-            return String(localized: "HEAD = ⎇ \(git.branchDisplay) (current branch)")
+            guard let name = git.branch.map({ "⎇ \($0)" }) ?? git.headShort else { return String(localized: "Current") }
+            return String(localized: "Current (\(name))")
         case .theirs:
             switch git.operation {
-            case .merge:
-                return String(localized: "⎇ \(label) (incoming)")
             case .rebase(_, let branch):
-                return String(localized: "Commit on ⎇ \(branch ?? "?") (your change)")
+                return branch.map { String(localized: "Incoming (\("⎇ " + $0))") } ?? String(localized: "Incoming")
             case .cherryPick:
-                return String(localized: "Commit being cherry-picked")
+                return String(localized: "Incoming")
             case .revert:
-                return String(localized: "Commit being reverted")
+                return String(localized: "After revert")
+            case .merge:
+                return label.isEmpty ? String(localized: "Incoming") : String(localized: "Incoming (\(Self.refLabel(label)))")
             case nil:
-                return label.isEmpty ? nil : "⎇ \(label)"
+                return label.isEmpty ? nil : String(localized: "Incoming (\(Self.refLabel(label)))")
             }
         }
     }

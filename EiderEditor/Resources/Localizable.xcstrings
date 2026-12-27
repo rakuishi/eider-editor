@@ -117,12 +117,34 @@
         }
       }
     },
+    "After revert": {
+      "comment": "Conflict marker chip",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取り消した後の内容"
+          }
+        }
+      }
+    },
     "Appearance": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "外観"
+          }
+        }
+      }
+    },
+    "Before changes": {
+      "comment": "Conflict marker chip",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更前の内容"
           }
         }
       }
@@ -217,46 +239,6 @@
         }
       }
     },
-    "Commit being cherry-picked": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "cherry-pick するコミット"
-          }
-        }
-      }
-    },
-    "Commit being reverted": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "revert で打ち消すコミット"
-          }
-        }
-      }
-    },
-    "Commit on ⎇ %@ (your change)": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "⎇ %@ のコミット（あなたの変更）"
-          }
-        }
-      }
-    },
-    "Common ancestor": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "共通の祖先"
-          }
-        }
-      }
-    },
     "Copy": {
       "localizations": {
         "ja": {
@@ -277,6 +259,28 @@
         }
       }
     },
+    "Current": {
+      "comment": "Conflict marker chip",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在の内容"
+          }
+        }
+      }
+    },
+    "Current (%@)": {
+      "comment": "Conflict marker chip",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在の内容（%@）"
+          }
+        }
+      }
+    },
     "Cut": {
       "localizations": {
         "ja": {
@@ -293,6 +297,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "ダーク"
+          }
+        }
+      }
+    },
+    "Destination": {
+      "comment": "Conflict marker chip",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取り込み先の内容"
+          }
+        }
+      }
+    },
+    "Destination (%@)": {
+      "comment": "Conflict marker chip",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取り込み先の内容（%@）"
           }
         }
       }
@@ -367,27 +393,6 @@
         }
       }
     },
-    "HEAD = ⎇ %@ (current branch)": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HEAD = ⎇ %@（現在のブランチ）"
-          }
-        }
-      }
-    },
-    "HEAD = ⎇ %@ (rebasing onto)": {
-      "comment": "Conflict chip during rebase: HEAD is the branch being rebased onto",
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HEAD = ⎇ %@（rebase 先）"
-          }
-        }
-      }
-    },
     "HEAD isn’t on a branch (detached: %@)": {
       "localizations": {
         "ja": {
@@ -450,6 +455,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "読み直すと、このタブの未保存の変更は失われます。"
+          }
+        }
+      }
+    },
+    "Incoming": {
+      "comment": "Conflict marker chip",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取り込む内容"
+          }
+        }
+      }
+    },
+    "Incoming (%@)": {
+      "comment": "Conflict marker chip",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取り込む内容（%@）"
           }
         }
       }
@@ -964,16 +991,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "「%@」は、ほかのアプリで変更されています。"
-          }
-        }
-      }
-    },
-    "⎇ %@ (incoming)": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "⎇ %@（取り込む側）"
           }
         }
       }
