@@ -9,6 +9,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var keyMonitor: Any?
     /// 前回のセッションが読めなかったとき、残っているキャッシュを消さないようにする
     private var keepOrphanCaches = false
+    /// 閉じたファイル（最後の要素が直前に閉じたもの）。⇧⌘T で開き直す。終了すると忘れる
+    private var closedFiles: [(url: URL, selection: NSRange)] = []
+    private static let maxClosedFiles = 50
 
     // MARK: - 起動・終了
 
@@ -103,7 +106,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         open(panel.urls)
     }
 
-    func open(_ urls: [URL]) {
+    /// 直前に閉じたファイルを、閉じたときのカーソル位置で開き直す。続けて呼ぶと、さらに前に閉じたものを開く
+    @IBAction func reopenClosedFile(_ sender: Any?) {
+        guard let closed = closedFiles.popLast() else { return }
+        open([closed.url], selection: closed.selection)
+    }
+
+    private func forgetClosedFile(_ url: URL) {
+        let path = FileIO.identityPath(url)
+        closedFiles.removeAll { FileIO.identityPath($0.url) == path }
+    }
+
+    /// selection: 開いたときに置くカーソル位置。省略すると先頭
+    func open(_ urls: [URL], selection: NSRange? = nil) {
         // ファイルだけを開く（http などの URL を渡されても、ネットワークから読み込まない）
         for url in urls where url.isFileURL {
             // シンボリックリンク経由でも同じファイルなら、既存のタブを前に出す
@@ -121,6 +136,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             }
             let editor = EditorViewController(fileURL: url, text: loaded.text, lineEnding: loaded.lineEnding,
                                               hasBOM: loaded.hasBOM, mixedLineEndings: loaded.hasMixedLineEndings)
+            if let selection { editor.initialSelection = selection }
+            forgetClosedFile(url)
             let host = frontController
             show(EditorWindowController(editor: editor), tabbedWith: host?.window)
             // 空の「名称未設定」タブは置き換える
@@ -135,6 +152,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     func controllerWillClose(_ controller: EditorWindowController) {
         guard !isTerminating else { return }
         controllers.removeAll { $0 === controller }
+        if let url = controller.editor.fileURL {
+            forgetClosedFile(url)
+            // 一度も表示していないタブは、まだカーソルを置いていないので initialSelection を使う
+            closedFiles.append((url, controller.editor.initialSelection ?? controller.editor.textView.selectedRange()))
+            if closedFiles.count > Self.maxClosedFiles { closedFiles.removeFirst() }
+        }
         if !controller.editor.isDirty { SessionStore.shared.removeCache(id: controller.editor.id) }
         scheduleSessionSave()
     }
@@ -310,6 +333,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
         switch item.action {
+        case #selector(reopenClosedFile(_:)):
+            return !closedFiles.isEmpty
         case #selector(toggleWrap(_:)):
             item.state = Settings.shared.wrapLines ? .on : .off
         case #selector(setAppearanceMode(_:)):

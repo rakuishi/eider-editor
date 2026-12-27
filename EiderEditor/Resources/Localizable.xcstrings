@@ -723,6 +723,16 @@
         }
       }
     },
+    "Reopen Closed File": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じたファイルを開き直す"
+          }
+        }
+      }
+    },
     "Repository: %@": {
       "localizations": {
         "ja": {

@@ -47,6 +47,7 @@ enum MainMenu {
         add(m, String(localized: "New Tab"), #selector(AppDelegate.newTab(_:)), "t")
         add(m, String(localized: "New"), #selector(AppDelegate.newTab(_:)), "n")
         add(m, String(localized: "Open…"), #selector(AppDelegate.openDocument(_:)), "o")
+        add(m, String(localized: "Reopen Closed File"), #selector(AppDelegate.reopenClosedFile(_:)), "t", [.command, .shift])
         m.addItem(.separator())
         add(m, String(localized: "Close"), #selector(NSWindow.performClose(_:)), "w")
         add(m, String(localized: "Save"), #selector(EditorViewController.saveDocument(_:)), "s")
