@@ -1,133 +1,126 @@
 {
-  "fill": {
-    "linear-gradient": [
-      "display-p3:0.93,0.94,0.98,1",
-      "display-p3:0.76,0.78,0.88,1"
-    ],
-    "orientation": {
-      "start": {
-        "x": 0.5,
-        "y": 0
-      },
-      "stop": {
-        "x": 0.5,
-        "y": 1
-      }
-    }
+  "features" : [
+    "specular-location"
+  ],
+  "fill" : {
+    "linear-gradient" : [
+      "display-p3:0.93000,0.94000,0.98000,1.00000",
+      "display-p3:0.76000,0.78000,0.88000,1.00000"
+    ]
   },
-  "groups": [
+  "groups" : [
     {
-      "blend-mode": "normal",
-      "blur-material": null,
-      "layers": [
+      "blend-mode" : "normal",
+      "blur-material" : null,
+      "layers" : [
         {
-          "glass": true,
-          "image-name": "beak.svg",
-          "name": "beak"
+          "glass" : true,
+          "image-name" : "beak.svg",
+          "name" : "beak"
         },
         {
-          "glass": true,
-          "image-name": "shield.svg",
-          "name": "shield"
+          "glass" : true,
+          "image-name" : "shield.svg",
+          "name" : "shield"
         },
         {
-          "glass": true,
-          "image-name": "face.svg",
-          "name": "face"
+          "glass" : true,
+          "image-name" : "face.svg",
+          "name" : "face"
         },
         {
-          "glass": true,
-          "image-name": "cheek.svg",
-          "name": "cheek"
+          "glass" : true,
+          "image-name" : "cheek.svg",
+          "name" : "cheek"
         }
       ],
-      "lighting": "individual",
-      "name": "face",
-      "opacity": 1,
-      "shadow": {
-        "kind": "layer-color",
-        "opacity": 0.2
+      "lighting" : "individual",
+      "name" : "face",
+      "opacity" : 1,
+      "shadow" : {
+        "kind" : "layer-color",
+        "opacity" : 0.2
       },
-      "specular": true,
-      "translucency": {
-        "enabled": false,
-        "value": 0
+      "specular" : false,
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
       }
     },
     {
-      "blend-mode": "normal",
-      "blur-material": null,
-      "layers": [
+      "blend-mode" : "normal",
+      "blur-material" : null,
+      "layers" : [
         {
-          "glass": true,
-          "image-name": "wing.svg",
-          "name": "wing"
+          "glass" : true,
+          "image-name" : "wing.svg",
+          "name" : "wing"
         }
       ],
-      "lighting": "individual",
-      "name": "wing",
-      "opacity": 1,
-      "shadow": {
-        "kind": "layer-color",
-        "opacity": 0.2
+      "lighting" : "individual",
+      "name" : "wing",
+      "opacity" : 1,
+      "shadow" : {
+        "kind" : "layer-color",
+        "opacity" : 0.2
       },
-      "specular": true,
-      "translucency": {
-        "enabled": true,
-        "value": 0.35
+      "specular" : "inside",
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.35
       }
     },
     {
-      "blend-mode": "normal",
-      "blur-material": null,
-      "layers": [
+      "blend-mode" : "normal",
+      "blur-material" : null,
+      "layers" : [
         {
-          "glass": true,
-          "image-name": "neck.svg",
-          "name": "neck"
+          "glass" : true,
+          "image-name" : "neck.svg",
+          "name" : "neck"
         }
       ],
-      "lighting": "individual",
-      "name": "body",
-      "opacity": 1,
-      "shadow": {
-        "kind": "layer-color",
-        "opacity": 0.3
+      "lighting" : "individual",
+      "name" : "body",
+      "opacity" : 1,
+      "shadow" : {
+        "kind" : "layer-color",
+        "opacity" : 0.3
       },
-      "specular": true,
-      "translucency": {
-        "enabled": true,
-        "value": 0.2
+      "specular" : false,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.2
       }
     },
     {
-      "blend-mode": "normal",
-      "blur-material": null,
-      "layers": [
+      "blend-mode" : "normal",
+      "blur-material" : null,
+      "layers" : [
         {
-          "glass": true,
-          "image-name": "head.svg",
-          "name": "head"
+          "glass" : true,
+          "image-name" : "head.svg",
+          "name" : "head"
         }
       ],
-      "lighting": "individual",
-      "name": "back",
-      "opacity": 0.8,
-      "shadow": {
-        "kind": "layer-color",
-        "opacity": 0.3
+      "lighting" : "individual",
+      "name" : "back",
+      "opacity" : 0.8,
+      "shadow" : {
+        "kind" : "layer-color",
+        "opacity" : 0.3
       },
-      "specular": true,
-      "translucency": {
-        "enabled": true,
-        "value": 0.55
+      "specular" : "inside",
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.55
       }
     }
   ],
-  "supported-platforms": {
-    "circles": [
+  "supported-platforms" : {
+    "circles" : [
       "watchOS"
     ],
-    "squares": "shared"
+    "squares" : "shared"
   }
 }
