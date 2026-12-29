@@ -33,7 +33,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
     private var findBarHeight: NSLayoutConstraint!
     private var statusBar: StatusBarView!
     private var finder: FindController!
-    private var markdown: MarkdownHighlighter!
+    private var highlighter: SyntaxHighlighter!
     private var gutterWidthConstraint: NSLayoutConstraint!
     private var pendingText: String?
 
@@ -169,7 +169,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
         self.gutter = gutter
         self.findBar = findBar
         self.finder = finder
-        markdown = MarkdownHighlighter(textView: tv)
+        highlighter = SyntaxHighlighter(textView: tv)
         statusBar = status
         view = root
 
@@ -181,7 +181,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
             pendingText = nil
         }
         if isDirty { cachedGeneration = editGeneration }
-        updateMarkdownMode()
+        updateLanguage()
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(scrollViewDidScroll(_:)),
@@ -287,7 +287,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
         gutter.needsDisplay = true
         updateStatus()
         finder.textDidChange()
-        markdown.invalidate()
+        highlighter.invalidate()
         onEdited?()
     }
 
@@ -308,13 +308,17 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
     @objc private func scrollViewDidScroll(_ note: Notification) {
         gutter.needsDisplay = true
         finder.visibleAreaDidChange()
-        markdown.visibleAreaDidChange()
+        highlighter.visibleAreaDidChange()
     }
 
-    /// 拡張子が .md などなら Markdown の色分けをする。
-    /// まだ保存していない新規タブも、メモとして書くことが多いので色分けする（保存した拡張子で決め直す）
-    private func updateMarkdownMode() {
-        markdown.isEnabled = fileURL.map { Markdown.isMarkdownFile(extension: $0.pathExtension) } ?? true
+    /// 拡張子から、Markdown かコードの色分けを選ぶ。知らない拡張子には色を付けない。
+    /// まだ保存していない新規タブは、メモとして書くことが多いので Markdown にする（保存した拡張子で決め直す）
+    private func updateLanguage() {
+        guard let url = fileURL, !Markdown.isMarkdownFile(extension: url.pathExtension) else {
+            highlighter.language = .markdown
+            return
+        }
+        highlighter.language = Syntax.of(path: url.path).map { .code($0) } ?? .plain
     }
 
     private func updateLineEndingLabel() {
@@ -561,7 +565,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
         fileURL = url
         fileModificationDate = FileIO.modificationDate(url)
         notifiedModificationDate = nil
-        updateMarkdownMode()
+        updateLanguage()
         hasMixedLineEndings = false
         updateLineEndingLabel()
         isDirty = false
@@ -626,7 +630,7 @@ final class EditorViewController: NSViewController, NSTextViewDelegate, NSLayout
             textView.setSelectedRange(NSRange(location: loc, length: 0))
             updateGutterWidth()
             gutter.needsDisplay = true
-            markdown.invalidate()
+            highlighter.invalidate()
         }
         if isDirty {
             isDirty = false

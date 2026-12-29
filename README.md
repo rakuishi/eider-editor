@@ -7,6 +7,7 @@
 - 軽さを優先した作り：数十万行のファイルでも、スクロールや入力が重くなりません
 - Liquid Glass に対応：タブはシステム標準のウインドウタブを使い、ライト・ダークの切り替えにも対応しています
 - 複数カーソル：⌘D で同じ文字列の次の一致を選択に加え、まとめて編集できます。⇧⌘D ですべての一致を一度に選択できます
+- 簡単な色分け：Markdown と、Swift・Kotlin・JavaScript / TypeScript・Ruby・Python・Go・シェル・JSON・YAML のコードに色を付けます。軽さを優先して 1 行ずつ判定するため、複数行のコメントや文字列は 2 行目から普通のコードとして色が付きます
 - コンフリクトを読みやすく表示：コンフリクトマーカーの行に、どちら側の内容か（現在の内容・取り込む内容など）とブランチ名をチップで表示します
 - 改行コードを保つ：開いたファイルの改行コード（LF・CRLF・CR）のまま保存します。変えたいときは、ステータスバーの改行コードをクリックするか、メニューの「ファイル > 改行コード」で LF か CRLF を選びます
 - 見えない制御コードを表示：ESC や NUL、ゼロ幅スペース、文字の向きを変える制御文字など、そのままでは見えない文字を、赤い枠の略称（ESC・NUL・ZW・RLO など）で表示します
@@ -70,6 +71,7 @@ Sources/
     TextMotion.swift               カーソルの移動先と削除範囲の計算、コンフリクトマーカーの判定
     Newlines.swift                 改行コードの判定と統一
     Markdown.swift                 Markdown の行ごとの解析（色分け用）
+    Syntax.swift                   コードの行ごとの解析（色分け用）。言語ごとのキーワードの表
     ControlCharacters.swift        略称で表示する制御コードの判定
     Indentation.swift              字下げの幅の判定と、Tab / ⇧Tab の編集
 EiderEditor/                       アプリ本体（AppKit）
@@ -87,7 +89,7 @@ EiderEditor/                       アプリ本体（AppKit）
     EditorTextView.swift           NSTextView の拡張。複数カーソル、日本語入力、チップの描画
     GutterView.swift               行番号
     FindController.swift           検索の処理とハイライト
-    MarkdownHighlighter.swift      見えている範囲に Markdown の色を付けます
+    SyntaxHighlighter.swift        見えている範囲に Markdown とコードの色を付けます
     ControlCharacterDisplay.swift  制御コードを略称で表示します
   Services/                        画面の外の処理
     FileIO.swift                   UTF-8 の読み書きと改行コード
