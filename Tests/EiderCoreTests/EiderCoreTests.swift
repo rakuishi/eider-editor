@@ -13,6 +13,21 @@ final class LineIndexTests: XCTestCase {
         XCTAssertEqual(idx.contentEnd(ofLine: 3, totalLength: 7), 7)
     }
 
+    func testExpand() {
+        // 各行 10 文字（改行を含む）が 10 行。最後の行は 9 文字で終わる
+        let idx = LineIndex(string: Array(repeating: "123456789", count: 10).joined(separator: "\n") as NSString)
+        func expand(_ range: ClosedRange<Int>, _ count: Int, _ max: Int) -> ClosedRange<Int> {
+            idx.expand(range, byLines: count, maxLength: max, totalLength: 99)
+        }
+        XCTAssertEqual(expand(4...5, 2, 1000), 2...7)   // 行数で止まる
+        XCTAssertEqual(expand(4...5, 20, 1000), 0...9)  // 文書の端で止まる
+        XCTAssertEqual(expand(4...5, 20, 20), 2...7)    // 文字数で止まる
+        XCTAssertEqual(expand(4...5, 20, 19), 3...6)    // 途中までの行は含めない
+        XCTAssertEqual(expand(4...5, 20, 5), 4...5)     // 渡した範囲は必ず含む
+        XCTAssertEqual(expand(9...9, 1, 5), 9...9)
+        XCTAssertEqual(LineIndex().expand(0...0, byLines: 20, maxLength: 5, totalLength: 0), 0...0)
+    }
+
     /// ランダムな編集を繰り返しても、全体を作り直した結果と一致すること
     func testIncrementalUpdateMatchesRebuild() {
         var rng = SystemRandomNumberGenerator()

@@ -55,6 +55,16 @@ public struct LineIndex: Sendable {
         line + 1 < starts.count ? starts[line + 1] - 1 : totalLength
     }
 
+    /// 行の範囲を前後に広げる。片側ごとに count 行まで、かつ maxLength 文字まで（渡した範囲の行は必ず含む）
+    public func expand(_ range: ClosedRange<Int>, byLines count: Int, maxLength: Int, totalLength: Int) -> ClosedRange<Int> {
+        let first = firstIndex(greaterThan: start(ofLine: range.lowerBound) - maxLength - 1)
+        let end = range.upperBound + 1 < lineCount ? starts[range.upperBound + 1] : totalLength
+        let limit = end + maxLength
+        // 途中までしか入らない行は含めない
+        let last = totalLength <= limit ? lineCount - 1 : firstIndex(greaterThan: limit) - 2
+        return max(first, range.lowerBound - count, 0)...min(last, range.upperBound + count, lineCount - 1)
+    }
+
     func firstIndex(greaterThan value: Int) -> Int {
         var lo = 0
         var hi = starts.count

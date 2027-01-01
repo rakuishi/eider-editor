@@ -10,6 +10,9 @@ final class SyntaxHighlighter {
         case code(Syntax)
     }
 
+    /// 余白の文字数の上限（片側）
+    private static let maxMargin = 5000
+
     private unowned let textView: EditorTextView
     var language = Language.plain {
         didSet {
@@ -66,11 +69,11 @@ final class SyntaxHighlighter {
         let length = text.length
         guard length > 0 else { return }
 
-        // 見えている行の前後に、画面 1 枚分ずつ余白をとる
+        // 見えている行の前後に、画面 1 枚分ずつ余白をとる。長い行が並ぶときは文字数で抑える
         let visible = textView.visibleLines()
-        let extra = max(visible.count, 20)
-        let first = max(0, visible.lowerBound - extra)
-        let last = min(lines.lineCount - 1, visible.upperBound + extra)
+        let target = lines.expand(visible, byLines: max(visible.count, 20), maxLength: Self.maxMargin, totalLength: length)
+        let first = target.lowerBound
+        let last = target.upperBound
 
         let areaStart = lines.start(ofLine: first)
         let areaEnd = last + 1 < lines.lineCount ? lines.start(ofLine: last + 1) : length
