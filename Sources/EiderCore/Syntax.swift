@@ -3,7 +3,7 @@ import Foundation
 /// コードの簡単な色分け。1 行ずつ、正規表現 1 つで分ける。
 /// 前の行は見ないので、複数行のコメントや文字列は、2 行目から普通のコードとして扱う（`*` で始まる行だけは救う）
 public struct Syntax: Sendable, Equatable {
-    public enum Kind: String, CaseIterable, Sendable { case comment, string, key, constant, keyword, type, function }
+    public enum Kind: String, CaseIterable, Sendable { case comment, string, key, constant, keyword, type, function, tag }
 
     private let regex: NSRegularExpression
     /// 縮めた JavaScript など、とても長い行は読むためのものではないので、色を付けない
@@ -54,8 +54,37 @@ public struct Syntax: Sendable, Equatable {
             (.type, words.isEmpty ? nil : #"\b[A-Z]\w*"#),
             (.function, words.isEmpty ? nil : #"\b[a-z_]\w*(?=\()"#),
         ]
+        self.init(parts: parts)
+    }
+
+    private init(parts: [(Kind, String?)]) {
         let pattern = parts.compactMap { kind, part in part.map { "(?<\(kind.rawValue)>\($0))" } }.joined(separator: "|")
         regex = try! NSRegularExpression(pattern: pattern)
+    }
+
+    /// CSS と SCSS。後ろに { がある語はセレクタ、それ以外の語はプロパティ名か値とみなす。
+    /// プロパティ名と値は同じ色なので、`color 0.2s,` のような値の続きの行と見分けなくてよい
+    private static func css(lineComment: Bool) -> Syntax {
+        // SCSS の #{$a} の { は数えない。@media などの条件はセレクタではない
+        let selector = #"(?=[^{};]*(?<!#)\{)(?<!@[^{};]{0,200})"#
+        let word = #"(?:--?|\$)?[a-zA-Z_][\w-]*+"#
+        return Syntax(parts: [
+            // 全称セレクタの「* {」は、コメントの続きではない
+            (.comment, #"/\*.*?(?:\*/|$)|^\s*\*(?=[\s/]|$)(?!.*\{).*"# + (lineComment ? #"|(?<![:(])//.*"# : "")),
+            (.string, string("\"'")),
+            // @media、!important、数値の単位
+            (.keyword, #"@[a-zA-Z-]+|!\s*[a-z]+|(?<=\d)(?:%|[a-zA-Z]+\b)"#),
+            (.function, [
+                #"\#(word)(?=\()"#,
+                #"(?<=@(?:include|mixin)\s)\#(word)"#,
+                // .class（url(a.png) の拡張子は除く）、#id、&-suffix、[属性]、:hover
+                #"(?<![\w/.-])\.\#(word)"#,
+                #"(?:[.#&]|(?<=\[))\#(word)\#(selector)"#,
+                #"::[a-zA-Z-]++|:[a-zA-Z][\w-]*+(?:\#(selector)|(?=[^{};]*,\s*$))"#,
+            ].joined(separator: "|")),
+            (.tag, word + selector),
+            (.constant, #"#[\w-]+|(?<![\w-])[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?|"# + word),
+        ])
     }
 
     private static let all: [String: Syntax] = {
@@ -69,6 +98,8 @@ public struct Syntax: Sendable, Equatable {
             ("py", Syntax(comment: hashComment, quotes: "\"'", keywords: "and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return self try while with yield")),
             ("go", Syntax(comment: slashComment, quotes: "\"'`", keywords: "break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var")),
             ("sh bash zsh", Syntax(comment: hashComment, quotes: "\"'", keywords: "break case continue do done elif else esac exit export fi for function if in local readonly return set shift source then trap unset until while")),
+            ("css", css(lineComment: false)),
+            ("scss", css(lineComment: true)),
             ("json", Syntax(comment: nil, quotes: "\"", key: #""(?:[^"\\]|\\.)*+"(?=\s*:)"#)),
             ("yml yaml", Syntax(comment: hashComment, quotes: "\"'", key: #"(?<=^|^[\s-]{1,40})[\w./-]+(?=\s*:(?:\s|$))"#)),
         ]

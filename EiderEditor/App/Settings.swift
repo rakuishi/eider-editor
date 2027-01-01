@@ -105,7 +105,7 @@ enum Palette {
         switch kind {
         case .comment: return tokenComment
         case .keyword, .key: return tokenKeyword
-        case .string: return tokenString
+        case .string, .tag: return tokenString
         case .constant: return tokenConstant
         case .function, .type: return tokenFunction
         }
