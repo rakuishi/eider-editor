@@ -71,35 +71,43 @@ enum Palette {
     static let findMatch = dynamic(light: rgb(1.0, 0.85, 0.0, 0.40), dark: rgb(1.0, 0.80, 0.0, 0.30))
     static let currentLine = dynamic(light: rgb(0, 0, 0, 0.035), dark: rgb(1, 1, 1, 0.045))
 
-    // Markdown とコードの色。ケワタガモ（King Eider）の顔の色（青灰の頭、オレンジの額、赤いくちばし、ミントの頬）から
-    private static let eiderBlue = dynamic(light: rgb(0.16, 0.38, 0.66), dark: rgb(0.58, 0.74, 0.96))
-    private static let eiderOrange = dynamic(light: rgb(0.76, 0.42, 0.00), dark: rgb(0.97, 0.70, 0.28))
-    private static let eiderRed = dynamic(light: rgb(0.78, 0.18, 0.30), dark: rgb(0.98, 0.52, 0.58))
-    /// 記号用の灰色（システムの tertiaryLabelColor では薄すぎたので濃いめに）
-    private static let symbolGray = dynamic(light: rgb(0.47, 0.49, 0.53), dark: rgb(0.58, 0.60, 0.64))
+    private static func hex(_ light: Int, _ dark: Int) -> NSColor {
+        func color(_ v: Int) -> NSColor {
+            rgb(CGFloat(v >> 16 & 0xFF) / 255, CGFloat(v >> 8 & 0xFF) / 255, CGFloat(v & 0xFF) / 255)
+        }
+        return dynamic(light: color(light), dark: color(dark))
+    }
+
+    // Markdown とコードの色
+    private static let tokenComment = hex(0x59636E, 0x8B949E)
+    private static let tokenKeyword = hex(0xCF222E, 0xFF7B72)
+    private static let tokenString = hex(0x0A3069, 0xA5D6FF)
+    private static let tokenConstant = hex(0x0550AE, 0x79C0FF)
+    private static let tokenFunction = hex(0x6639BA, 0xD2A8FF)
+    private static let tokenParameter = hex(0x953800, 0xFFA657)
+    private static let tokenLink = hex(0x0052CC, 0x8AB4F8)
     /// URL・引用用の灰色（本文より一段だけ控えめ）
     private static let mutedGray = dynamic(light: rgb(0.33, 0.35, 0.39), dark: rgb(0.74, 0.76, 0.80))
-    private static let eiderMint = dynamic(light: rgb(0.04, 0.50, 0.40), dark: rgb(0.52, 0.86, 0.72))
 
     static func markdown(_ style: MarkdownStyle) -> NSColor {
         switch style {
-        case .heading, .listMarker: return eiderBlue
-        case .strong, .emphasis: return eiderOrange
-        case .code: return eiderRed
-        case .linkText: return eiderMint
+        case .heading, .listMarker: return tokenConstant
+        case .strong, .emphasis: return tokenParameter
+        case .code: return tokenKeyword
+        case .linkText: return tokenLink
         case .url, .quote: return mutedGray
-        case .syntax: return symbolGray
+        case .syntax: return tokenComment
         }
     }
 
     /// コードの色。Markdown と同じ色を使い回す
     static func syntax(_ kind: Syntax.Kind) -> NSColor {
         switch kind {
-        case .comment: return symbolGray
-        case .keyword: return eiderRed
-        case .string: return eiderMint
-        case .constant, .type: return eiderOrange
-        case .function, .key: return eiderBlue
+        case .comment: return tokenComment
+        case .keyword, .key: return tokenKeyword
+        case .string: return tokenString
+        case .constant: return tokenConstant
+        case .function, .type: return tokenFunction
         }
     }
 }
